@@ -67,6 +67,25 @@ final class FoxPostExtensionTest extends TestCase
         self::assertContains('foxpost_handles_delivery', $names);
     }
 
+    /**
+     * A FoxPost csomagkövető oldala a vonalkóddal — a követő űrlap saját
+     * GET-paramétere (`/csomagkovetes/?code=`). A host szállítási értesítője
+     * gombot tesz rá (#20).
+     */
+    public function testTheTrackingUrlCarriesTheEncodedBarcode(): void
+    {
+        self::assertSame('https://foxpost.hu/csomagkovetes/?code=CLFOX0123456789', FoxPostExtension::trackingUrl(' CLFOX0123456789 '));
+        self::assertSame('https://foxpost.hu/csomagkovetes/?code=A%2FB%20C', FoxPostExtension::trackingUrl('A/B C'));
+        self::assertNull(FoxPostExtension::trackingUrl(null));
+        self::assertNull(FoxPostExtension::trackingUrl('  '));
+
+        $names = array_map(
+            static fn (\Twig\TwigFunction $function): string => $function->getName(),
+            (new FoxPostExtension())->getFunctions(),
+        );
+        self::assertContains('foxpost_tracking_url', $names);
+    }
+
     private static function subjectWithSlug(?string $slug): DeliveryKindAwareInterface
     {
         return new class($slug) implements DeliveryKindAwareInterface {

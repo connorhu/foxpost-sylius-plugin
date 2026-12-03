@@ -310,6 +310,12 @@ final class ContainerCompilationTest extends TestCase
         $container->register('foxpostParcelStateMachine', WorkflowInterface::class)->setSynthetic(true)->setPublic(true);
         $container->setAlias(WorkflowInterface::class . ' $foxpostParcelStateMachine', 'foxpostParcelStateMachine')->setPublic(true);
 
+        // A feladás (`handOver`) a Sylius szállítmány-állapotgépén és a
+        // FrameworkBundle eseménydiszpécserén át ad fel (#20).
+        $container->register('sylius_abstraction.state_machine', \Sylius\Abstraction\StateMachine\StateMachineInterface::class)->setSynthetic(true)->setPublic(true);
+        $container->register('event_dispatcher', \Symfony\Contracts\EventDispatcher\EventDispatcherInterface::class)->setSynthetic(true)->setPublic(true);
+        $container->setAlias(\Symfony\Contracts\EventDispatcher\EventDispatcherInterface::class, 'event_dispatcher')->setPublic(true);
+
         $container->register('nyholm.psr7.psr17_factory', Psr17Factory::class)->setPublic(true);
 
         (new CodeConjureSyliusFoxPostExtension())->load([], $container);

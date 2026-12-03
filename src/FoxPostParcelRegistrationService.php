@@ -11,9 +11,13 @@ use CodeConjure\SyliusFoxPostPlugin\Entity\FoxpostParcel;
 use CodeConjure\SyliusFoxPostPlugin\Model\FoxPostShipmentInterface;
 use CodeConjure\SyliusFoxPostPlugin\Repository\FoxpostParcelRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Sylius\Abstraction\StateMachine\StateMachineInterface;
+use Sylius\Bundle\ResourceBundle\Event\ResourceControllerEvent;
 use Sylius\Component\Core\Model\ShipmentInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class FoxPostParcelRegistrationService
 {
@@ -24,6 +28,9 @@ final class FoxPostParcelRegistrationService
         private readonly EntityManagerInterface $entityManager,
         #[Target('foxpostParcelStateMachine')]
         private readonly WorkflowInterface $workflow,
+        #[Autowire(service: 'sylius_abstraction.state_machine')]
+        private readonly StateMachineInterface $stateMachine,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -187,17 +194,40 @@ final class FoxPostParcelRegistrationService
         $this->entityManager->flush();
     }
 
+    /**
+     * A csomag átadása a FoxPostnak — és a Sylius szállítmány feladása.
+     *
+     * Ugyanazt teszi a szállítmánnyal, amit a Sylius admin „Feladás" gombja:
+     * a `sylius_shipment` állapotgép `ship` átmenete (a rendelés szállítási
+     * állapota és a `shippedAt` ezen múlik), majd a mentés UTÁN a
+     * `sylius.shipment.post_ship` esemény — erre megy ki a vevő szállítási
+     * értesítője. A nyomkövetési szám a FoxPost vonalkódja, ha a
+     * szállítmányon még nincs.
+     *
+     * Egy már feladott szállítmányt nem ad fel újra, és nem jelent be: a
+     * vevő nem kap második értesítőt.
+     */
     public function handOver(FoxpostParcel $parcel): void
     {
-        // Advance Sylius Shipment first — if the SM rejects the transition we abort
-        // before touching the FoxPost workflow state.
         $shipment = $parcel->getShipment();
-        if ($shipment->getState() === 'ready') {
-            $shipment->setState('shipped');
+
+        // A szállítmány előbb: ha az állapotgép elutasítja, a FoxPost-folyamat
+        // érintetlen marad.
+        $ship = $this->stateMachine->can($shipment, 'sylius_shipment', 'ship');
+        if ($ship) {
+            if (($shipment->getTracking() ?? '') === '' && $parcel->getBarcode() !== null) {
+                $shipment->setTracking($parcel->getBarcode());
+            }
+
+            $this->stateMachine->apply($shipment, 'sylius_shipment', 'ship');
         }
 
         $this->workflow->apply($parcel, 'hand_over');
         $parcel->setUpdatedAt(new \DateTimeImmutable());
         $this->entityManager->flush();
+
+        if ($ship) {
+            $this->eventDispatcher->dispatch(new ResourceControllerEvent($shipment), 'sylius.shipment.post_ship');
+        }
     }
 }

@@ -73,6 +73,8 @@ final class FoxPostParcelRegistrationServiceTest extends TestCase
             $repository,
             $entityManager,
             $this->realWorkflow(),
+            self::createStub(\Sylius\Abstraction\StateMachine\StateMachineInterface::class),
+            new \Symfony\Component\EventDispatcher\EventDispatcher(),
         );
 
         try {
