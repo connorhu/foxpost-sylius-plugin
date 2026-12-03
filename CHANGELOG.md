@@ -8,6 +8,8 @@ kompatibilisek.
 
 ## [Nem kiadott]
 
+## [0.4.2] – 2026-12-03
+
 ### Javítva
 
 - A „Feladva" (`handOver`) a Sylius szállítmányt a `sylius_shipment` állapotgép `ship` átmenetén adja fel, és a mentés után kiváltja a `sylius.shipment.post_ship` eseményt — mint a Sylius admin „Feladás" gombja. Eddig egy nyers `setState('shipped')` volt: a vevő nem kapott szállítási értesítőt, a rendelés szállítási állapota és a `shippedAt` nem frissült (#20). A nyomkövetési szám a FoxPost vonalkódja lesz, ha a szállítmányon még nincs. Egy már feladott szállítmányt nem ad fel újra, és nem jelent be.
@@ -391,7 +393,8 @@ csomagba került, a protokoll-réteg a
 - **A nyomkövetés-szinkron záró naplója a lekérdezés találatszámát írja**, nem
   a futás eredményét (#173). *(Megoldva a `0.1.3`-ban.)*
 
-[Nem kiadott]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.1...main
+[Nem kiadott]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.2...main
+[0.4.2]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.2.0...0.3.0
