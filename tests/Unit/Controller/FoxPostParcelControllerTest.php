@@ -563,6 +563,8 @@ final class FoxPostParcelControllerTest extends TestCase
             $repository,
             $entityManager,
             ParcelWorkflow::stateMachine(),
+            self::createStub(\Sylius\Abstraction\StateMachine\StateMachineInterface::class),
+            new \Symfony\Component\EventDispatcher\EventDispatcher(),
         );
     }
 
@@ -598,6 +600,8 @@ final class FoxPostParcelControllerTest extends TestCase
             $repository,
             $entityManager,
             ParcelWorkflow::stateMachine(),
+            self::createStub(\Sylius\Abstraction\StateMachine\StateMachineInterface::class),
+            new \Symfony\Component\EventDispatcher\EventDispatcher(),
         );
     }
 

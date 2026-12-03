@@ -15,6 +15,9 @@ final class FoxPostExtension extends AbstractExtension
 {
     public const string PICKUP_POINT_WIDGET_URL = 'https://cdn.foxpost.hu/apt-finder/v1/app/';
 
+    /** A FoxPost csomagkövető űrlapjának saját GET-címe (`name="code"`). */
+    public const string TRACKING_URL = 'https://foxpost.hu/csomagkovetes/?code=%s';
+
     public function getFilters(): array
     {
         return [
@@ -50,7 +53,19 @@ final class FoxPostExtension extends AbstractExtension
                 'foxpost_handles_delivery',
                 [self::class, 'handlesDelivery'],
             ),
+            // A csomag követése a FoxPost oldalán, a vonalkóddal (#20).
+            new TwigFunction(
+                'foxpost_tracking_url',
+                [self::class, 'trackingUrl'],
+            ),
         ];
+    }
+
+    public static function trackingUrl(?string $barcode): ?string
+    {
+        $barcode = trim($barcode ?? '');
+
+        return $barcode === '' ? null : \sprintf(self::TRACKING_URL, rawurlencode($barcode));
     }
 
     public static function pickupPointWidgetUrl(): string

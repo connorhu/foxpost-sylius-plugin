@@ -8,6 +8,15 @@ kompatibilisek.
 
 ## [Nem kiadott]
 
+### Javítva
+
+- A „Feladva" (`handOver`) a Sylius szállítmányt a `sylius_shipment` állapotgép `ship` átmenetén adja fel, és a mentés után kiváltja a `sylius.shipment.post_ship` eseményt — mint a Sylius admin „Feladás" gombja. Eddig egy nyers `setState('shipped')` volt: a vevő nem kapott szállítási értesítőt, a rendelés szállítási állapota és a `shippedAt` nem frissült (#20). A nyomkövetési szám a FoxPost vonalkódja lesz, ha a szállítmányon még nincs. Egy már feladott szállítmányt nem ad fel újra, és nem jelent be.
+- A `FoxPostParcelRegistrationService` konstruktora két szolgáltatást kap (`sylius_abstraction.state_machine`, `event_dispatcher`); a konténer autowire-rel adja, közvetlen példányosításnál kell megadni.
+
+### Hozzáadva
+
+- `foxpost_tracking_url(barcode)` Twig-függvény és `FoxPostExtension::trackingUrl()`: a FoxPost csomagkövető oldala a vonalkóddal.
+
 ## [0.4.1] – 2026-11-12
 
 ### Javítva
