@@ -69,7 +69,7 @@ final class ContainerCompilationTest extends TestCase
      * A hiba 1 pontos regressziós tesztje: ha a `load()` YAML-lal próbálja
      * betölteni más extension konfigurációját, ez EGY CSUPASZ
      * `ContainerBuilder`-en (semmilyen más extension nincs regisztrálva)
-     * kivétellel bukik. A javított kód `load()`-ja csak a `services.xml`-t
+     * kivétellel bukik. A javított kód `load()`-ja csak a `services.php`-t
      * tölti be — ahhoz nem kell más extension.
      */
     public function testLoadDoesNotThrowOnABareContainerWithNoOtherExtensionsRegistered(): void
@@ -79,7 +79,7 @@ final class ContainerCompilationTest extends TestCase
 
         (new CodeConjureSyliusFoxPostExtension())->load([], $container);
 
-        // A load() a services.xml-t is betölti — ha idáig eljutottunk kivétel
+        // A load() a services.php-t is betölti — ha idáig eljutottunk kivétel
         // nélkül, legalább egy plugin szolgáltatás definíciónak léteznie kell.
         self::assertNotSame(
             [],
@@ -87,7 +87,7 @@ final class ContainerCompilationTest extends TestCase
                 array_keys($container->getDefinitions()),
                 static fn (string $id): bool => str_starts_with($id, 'CodeConjure\\SyliusFoxPostPlugin\\'),
             ),
-            'A load() a services.xml-t sem töltötte be.',
+            'A load() a services.php-t sem töltötte be.',
         );
     }
 
@@ -163,7 +163,7 @@ final class ContainerCompilationTest extends TestCase
      * bizonyíték erre a KONKRÉT mechanizmusra — hanem egy általános
      * védőháló, ami MOSTANTÓL örökre biztosítja, hogy a Client és az
      * Environment ténylegesen példányosítható marad egy realisztikus,
-     * dumpolt konténerben. A javítás maga (lásd services.xml) egy
+     * dumpolt konténerben. A javítás maga (lásd services.php) egy
      * bizonyítottan törékeny PhpDumper-kódutat (a "teljes string %env(...)%
      * mint egyetlen argumentum" mintát, ami dumpParameter()-en és
      * hasParameter()-en át futásidejű getParameter()-hívást generálhat, ha

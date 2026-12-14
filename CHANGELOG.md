@@ -8,6 +8,14 @@ kompatibilisek.
 
 ## [Nem kiadott]
 
+### Módosítva
+
+- **Symfony 8 és DBAL 4 támogatás (#205).** A plugin a Symfony 7.4 és 8.x, a DBAL 3 és 4 soron is fut; a CI mindkét világot méri (Sylius `~2.2.0`: Symfony 7.4 + DBAL 3, Sylius `~2.3.0`: Symfony 8 + DBAL 4).
+- A szolgáltatás-definíció `services.xml` helyett `services.php` (`PhpFileLoader`): a Symfony 8 kivette az `XmlFileLoader`-t. A definíciók tartalma változatlan (szolgáltatásonként összevetve).
+- A `Version20260918000003` migráció a `delivery_kind` típusát az osztályán dönti el (`IntegerType`), nem a DBAL 4-ben megszűnt `Type::getName()`-en.
+- **A minimum Sylius `^2.2`** (eddig `^2.1`): a 2.1.x minden kiadására nyitott biztonsági figyelmeztetés van, a Composer alapbeállítással nem telepíti, és a CI 2.1-es sora ezért 2026-12-03 óta piros volt.
+- A közvetlenül használt Symfony-, Doctrine- és Twig-csomagok saját constraintet kapnak a `require`-ben (Symfony `^7.4 || ^8.0`, DBAL `^3.9 || ^4.0`, DoctrineBundle `^2.13 || ^3.0`, Persistence `^3.3 || ^4.0`, ORM `^3.3`, Migrations `^3.8`, Twig `^3.12`). Eddig csak a `sylius/sylius`-on keresztül, tranzitívan jöttek, így a támogatott sort a befogadó bolt telepítése döntötte el. A `symfony/http-client` `^7.2` helyett `^7.4 || ^8.0`.
+
 ## [0.4.2] – 2026-12-03
 
 ### Javítva

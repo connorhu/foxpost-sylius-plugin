@@ -15,20 +15,20 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                # A `sylius/sylius: ^2.1` constraint a 2.1-től a 2.3-ig mindent
-                # megenged, a feloldás viszont nem mindegy: a 2.3-as sor Symfony
-                # 8-at és DBAL 4-et húz, ahol a plugin MÉRVE nem működik (az
-                # `XmlFileLoader` és a `Type::getName()` is kivezetett) — ez a
-                # #205. Amíg az a döntés nincs meg, a CI azt a két sort méri,
-                # amin a csomag valóban támogatott: a 2.1-es alsó határt és a
-                # 2.2-est, amin a befogadó bolt ma áll.
+                # A két Sylius-sor két külön függőségi világ (#205): a 2.2-es
+                # Symfony 7.4-et és DBAL 3-at old fel (az alsó határ), a 2.3-as
+                # Symfony 8-at és DBAL 4-et (a felső). A 2.1-es sor kikerült:
+                # minden 2.1.x kiadására nyitott biztonsági figyelmeztetés van,
+                # ezért a Composer alapbeállítással nem is telepíti.
                 include:
-                    - php: '8.4'
-                      sylius: '~2.1.0'
                     - php: '8.4'
                       sylius: '~2.2.0'
                     - php: '8.5'
                       sylius: '~2.2.0'
+                    - php: '8.4'
+                      sylius: '~2.3.0'
+                    - php: '8.5'
+                      sylius: '~2.3.0'
         steps:
             - uses: actions/checkout@v4
 

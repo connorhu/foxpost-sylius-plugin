@@ -200,9 +200,17 @@ final class TranslationNamespaceTest extends TestCase
             );
 
             foreach ($iterator as $file) {
-                if ($file instanceof SplFileInfo && in_array($file->getExtension(), ['php', 'twig'], true)) {
-                    $files[] = $file->getPathname();
+                if (!$file instanceof SplFileInfo || !in_array($file->getExtension(), ['php', 'twig'], true)) {
+                    continue;
                 }
+
+                // A service-definíció azonosítói (`codeconjure.foxpost.*`)
+                // pontozott literálok, de nem fordítási kulcsok.
+                if ($file->getPathname() === self::root() . '/src/Resources/config/services.php') {
+                    continue;
+                }
+
+                $files[] = $file->getPathname();
             }
         }
 
