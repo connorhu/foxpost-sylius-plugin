@@ -8,6 +8,8 @@ kompatibilisek.
 
 ## [Nem kiadott]
 
+## [0.5.0] – 2026-12-14
+
 ### Módosítva
 
 - **Symfony 8 és DBAL 4 támogatás (#205).** A plugin a Symfony 7.4 és 8.x, a DBAL 3 és 4 soron is fut; a CI mindkét világot méri (Sylius `~2.2.0`: Symfony 7.4 + DBAL 3, Sylius `~2.3.0`: Symfony 8 + DBAL 4).
@@ -401,7 +403,8 @@ csomagba került, a protokoll-réteg a
 - **A nyomkövetés-szinkron záró naplója a lekérdezés találatszámát írja**, nem
   a futás eredményét (#173). *(Megoldva a `0.1.3`-ban.)*
 
-[Nem kiadott]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.2...main
+[Nem kiadott]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.5.0...main
+[0.5.0]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.2...0.5.0
 [0.4.2]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.1...0.4.2
 [0.4.1]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.4.0...0.4.1
 [0.4.0]: https://github.com/connorhu/foxpost-sylius-plugin/compare/0.3.0...0.4.0
