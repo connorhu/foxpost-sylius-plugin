@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CodeConjure\SyliusFoxPostPlugin\Tests\Unit;
 
 use CodeConjure\SyliusFoxPostPlugin\DependencyInjection\CodeConjureSyliusFoxPostExtension;
+use CodeConjure\SyliusFoxPostPlugin\Tests\Support\ExtensionConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -110,7 +111,7 @@ final class InstallationContractTest extends TestCase
         (new CodeConjureSyliusFoxPostExtension())->prepend($container);
 
         $paths = [];
-        foreach ($container->getExtensionConfig('doctrine_migrations') as $config) {
+        foreach (ExtensionConfig::of($container, 'doctrine_migrations') as $config) {
             $paths += (array) ($config['migrations_paths'] ?? []);
         }
 
@@ -137,7 +138,7 @@ final class InstallationContractTest extends TestCase
         (new CodeConjureSyliusFoxPostExtension())->prepend($container);
 
         $declared = [];
-        foreach ($container->getExtensionConfig('sylius_labs_doctrine_migrations_extra') as $config) {
+        foreach (ExtensionConfig::of($container, 'sylius_labs_doctrine_migrations_extra') as $config) {
             $declared += (array) ($config['migrations'] ?? []);
         }
 
@@ -162,18 +163,18 @@ final class InstallationContractTest extends TestCase
     }
 
     /**
-     * A plugin által kért env-változók a services.xml-ből, nem egy másolt
+     * A plugin által kért env-változók a services.php-ból, nem egy másolt
      * listából: egy új `%env(FOXPOST_*)%` bevezetése pirosra vált, amíg nincs
      * dokumentálva.
      */
     public function testEveryEnvironmentVariableThePluginReadsIsDocumented(): void
     {
-        $servicesXml = (string) file_get_contents(self::path('src/Resources/config/services.xml'));
+        $services = (string) file_get_contents(self::path('src/Resources/config/services.php'));
 
-        preg_match_all('/%env\(([a-z:]*)(FOXPOST_[A-Z_]+)\)%/', $servicesXml, $matches);
+        preg_match_all('/%env\(([a-z:]*)(FOXPOST_[A-Z_]+)\)%/', $services, $matches);
         $variables = array_unique($matches[2]);
 
-        self::assertNotSame([], $variables, 'Egyetlen FOXPOST_* env-változót sem találtam a services.xml-ben — a mérés mellémegy.');
+        self::assertNotSame([], $variables, 'Egyetlen FOXPOST_* env-változót sem találtam a services.php-ban — a mérés mellémegy.');
 
         $doc = (string) file_get_contents(self::path(self::DOC));
 

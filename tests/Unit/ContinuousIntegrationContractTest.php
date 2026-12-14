@@ -178,9 +178,9 @@ final class ContinuousIntegrationContractTest extends TestCase
      * Minden mátrix-bejegyzés megad egy Sylius-sort, és a telepítő lépés át is
      * adja a composernek.
      *
-     * A `sylius/sylius: ^2.1` constraint a 2.1-től a 2.3-ig mindent megenged,
-     * és a feloldás nem mindegy: mérve a 2.3-as sor Symfony 8-at és DBAL 4-et
-     * húz, ahol a plugin nem fordul (#205). Ha a mátrix NEM pinelné a sort, a
+     * A `sylius/sylius: ^2.2` constraint két függőségi világot enged meg: a
+     * 2.2-es sor Symfony 7.4-et és DBAL 3-at old fel, a 2.3-as Symfony 8-at és
+     * DBAL 4-et (#205). Ha a mátrix NEM pinelné a sort, a
      * CI azt mérné, amit a Packagist épp ad — vagyis a zöld/piros státusz a
      * csomagtól független okból változna.
      */

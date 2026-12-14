@@ -9,7 +9,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
-use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
+use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 use Symfony\Component\Yaml\Yaml;
 
 final class CodeConjureSyliusFoxPostExtension extends Extension implements PrependExtensionInterface
@@ -38,8 +38,9 @@ final class CodeConjureSyliusFoxPostExtension extends Extension implements Prepe
     /** @param array<mixed> $configs */
     public function load(array $configs, ContainerBuilder $container): void
     {
-        $loader = new XmlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/src/Resources/config'));
-        $loader->load('services.xml');
+        // PHP-s service-definíció: a Symfony 8 kivette az `XmlFileLoader`-t (#205).
+        $loader = new PhpFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/src/Resources/config'));
+        $loader->load('services.php');
     }
 
     public function prepend(ContainerBuilder $container): void

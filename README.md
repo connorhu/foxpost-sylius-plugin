@@ -89,7 +89,7 @@ kiadásokat ad — a kiadások tartalma a [CHANGELOG.md](CHANGELOG.md)-ben van. 
 mozoghat: a mindenkori minor sorra érdemes constraintet írni (`^0.3`),
 `dev-main`-re nem.
 
-A **támogatott Sylius-sor `~2.1`–`~2.2`** — a `~2.3` ma nem telepíthető (#205).
+A **támogatott Sylius-sor `~2.2`–`~2.3`**, vagyis Symfony 7.4 és 8.x, illetve DBAL 3 és 4 (#205).
 
 ## Fejlesztés
 
@@ -112,8 +112,9 @@ HTTP kliens áll, tehát a hibaágak is a valódi kivételekből jönnek.
 
 A route-gyűjteményt a `PluginRoutes` a csomag saját `routes.yaml`-jából építi
 fel, a valódi betöltő-lánccal (Symfony `YamlFileLoader` → Sylius
-`ResourceLoader` + FrameworkBundle `AttributeRouteControllerLoader`), és a
-`%sylius_admin.path_name%` előtagot a FrameworkBundle `Router`-e oldja fel —
+`ResourceLoader` + `AttributeRouteControllerLoader`), és a
+`%sylius_admin.path_name%` előtagot a Symfony `Router`-e oldja fel (a 8.2 óta a
+Routing komponensben, előtte a FrameworkBundle-ben) —
 így az útvonalak byte-azonosak azzal, amit a befogadó bolt `debug:router`-e
 mutat, és a tesztek egy NEM alapértelmezett admin-útvonalon is mérhetnek
 (#209).
@@ -124,10 +125,9 @@ a traiteket) — azt a befogadó bolt méri, l.
 `tests/Functional/FoxPostPluginWiringTest.php` a
 `praemonstratensis/egyhazzene-bolt`-ban.
 
-Ugyanezt a négy kaput futtatja a CI is, két Sylius-soron (`~2.1.0` és `~2.2.0`)
-és két PHP-verzión — lásd [`.github/workflows/ci.yaml`](.github/workflows/ci.yaml).
-A `~2.3.0`-s sor szándékosan nincs benne: ott a plugin ma nem fordul
-(Symfony 8 `XmlFileLoader`, DBAL 4 `Type::getName()`), ez külön döntés.
+Ugyanezt a négy kaput futtatja a CI is, két Sylius-soron és két PHP-verzión —
+lásd [`.github/workflows/ci.yaml`](.github/workflows/ci.yaml). A `~2.2.0` sor
+Symfony 7.4-et és DBAL 3-at old fel, a `~2.3.0` Symfony 8-at és DBAL 4-et.
 
 ### A magcsomag élő összekötése
 

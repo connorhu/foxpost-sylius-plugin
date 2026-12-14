@@ -11,18 +11,18 @@ use Sylius\Bundle\ResourceBundle\Routing\RouteFactory;
 use Sylius\Resource\Metadata\Metadata;
 use Sylius\Resource\Metadata\MetadataInterface;
 use Sylius\Resource\Metadata\RegistryInterface;
-use Symfony\Bundle\FrameworkBundle\Routing\AttributeRouteControllerLoader;
-use Symfony\Bundle\FrameworkBundle\Routing\Router;
 use Symfony\Component\Config\FileLocatorInterface;
 use Symfony\Component\Config\Loader\DelegatingLoader;
 use Symfony\Component\Config\Loader\LoaderResolver;
 use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Routing\Loader\AttributeClassLoader;
 use Symfony\Component\Routing\Loader\AttributeDirectoryLoader;
 use Symfony\Component\Routing\Loader\AttributeFileLoader;
 use Symfony\Component\Routing\Loader\YamlFileLoader;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Routing\Router;
 
 /**
  * A plugin HÉT admin route-ja, a plugin SAJÁT `routes.yaml`-jából felépítve —
@@ -82,15 +82,55 @@ final class PluginRoutes
         return self::router($adminPathName)->getGenerator();
     }
 
+    /**
+     * A Symfony 8.2 a FrameworkBundle routerét és attribútum-loaderét a
+     * Routing komponensbe tette át (a régi név deprecated alias). A plugin a
+     * 7.4-et és a 8.x-et is támogatja (#205), ezért a harness azt példányosítja,
+     * ami az adott soron a valódi osztály — a konstruktoruk azonos.
+     */
+    private const string ROUTER = 'Symfony\\Component\\Routing\\DependencyInjection\\Router';
+
+    private const string LEGACY_ROUTER = 'Symfony\\Bundle\\FrameworkBundle\\Routing\\Router';
+
+    private const string ATTRIBUTE_LOADER = 'Symfony\\Component\\Routing\\Loader\\AttributeRouteControllerLoader';
+
+    private const string LEGACY_ATTRIBUTE_LOADER = 'Symfony\\Bundle\\FrameworkBundle\\Routing\\AttributeRouteControllerLoader';
+
     private static function router(string $adminPathName): Router
     {
-        return new Router(
+        $class = self::existing(self::ROUTER, self::LEGACY_ROUTER);
+
+        $router = new $class(
             self::serviceContainer(),
             self::ROUTES_FILE,
             [],
             new RequestContext(),
             self::parameterContainer(['sylius_admin.path_name' => $adminPathName]),
         );
+
+        if (!$router instanceof Router) {
+            throw new \LogicException(\sprintf('A %s nem Symfony router.', $class));
+        }
+
+        return $router;
+    }
+
+    /** Az új osztálynév, ha az adott Symfony-soron létezik, különben a régi. */
+    private static function existing(string $class, string $legacy): string
+    {
+        return class_exists($class) ? $class : $legacy;
+    }
+
+    private static function attributeLoader(): AttributeClassLoader
+    {
+        $class = self::existing(self::ATTRIBUTE_LOADER, self::LEGACY_ATTRIBUTE_LOADER);
+        $loader = new $class();
+
+        if (!$loader instanceof AttributeClassLoader) {
+            throw new \LogicException(\sprintf('A %s nem attribútum-route-loader.', $class));
+        }
+
+        return $loader;
     }
 
     /**
@@ -101,7 +141,7 @@ final class PluginRoutes
     private static function serviceContainer(): ContainerInterface
     {
         $locator = self::bundleLocator();
-        $attributeClassLoader = new AttributeRouteControllerLoader();
+        $attributeClassLoader = self::attributeLoader();
 
         $resolver = new LoaderResolver([
             new YamlFileLoader($locator),

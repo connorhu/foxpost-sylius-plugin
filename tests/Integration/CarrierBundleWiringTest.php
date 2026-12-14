@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CodeConjure\SyliusFoxPostPlugin\Tests\Integration;
 
 use CodeConjure\SyliusFoxPostPlugin\DependencyInjection\CodeConjureSyliusFoxPostExtension;
+use CodeConjure\SyliusFoxPostPlugin\Tests\Support\ExtensionConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Sylius\Bundle\CoreBundle\Form\Type\Checkout\ShipmentType;
@@ -101,7 +102,7 @@ final class CarrierBundleWiringTest extends TestCase
         (new CodeConjureSyliusFoxPostExtension())->prepend($container);
 
         $merged = [];
-        foreach ($container->getExtensionConfig('sylius_twig_hooks') as $config) {
+        foreach (ExtensionConfig::of($container, 'sylius_twig_hooks') as $config) {
             $hooks = $config['hooks'] ?? [];
             self::assertIsArray($hooks);
             foreach ($hooks as $hook => $hookables) {

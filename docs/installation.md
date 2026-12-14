@@ -8,7 +8,7 @@ Ez a dokumentum ezeket a lépéseket sorolja fel — mindegyik mellett ott van,
 **mi a hibamód, ha kimarad**, mert a listán csak kettő hangos, a többi néma
 vagy félrevezető.
 
-**Előfeltételek:** Sylius `^2.1`, PHP `^8.4`, és a bolt eszközrétege Webpack
+**Előfeltételek:** Sylius `^2.2` (Symfony 7.4 vagy 8.x), PHP `^8.4`, és a bolt eszközrétege Webpack
 Encore + `@symfony/stimulus-bridge` (a Sylius 2.1 alapértelmezése). Az
 AssetMapper-es felállás nincs mérve.
 
@@ -194,7 +194,7 @@ FOXPOST_SANDBOX=true
 
 Mind a **négy** kell: a `CodeConjure\FoxPost\Client` három hitelesítési
 argumentuma és a `codeconjure.foxpost.environment` sandbox-flagje
-(`src/Resources/config/services.xml`). A plugin nem ad hozzájuk
+(`src/Resources/config/services.php`). A plugin nem ad hozzájuk
 `env()`-alapértelmezést — szándékosan, mert így a hiányuk hangos.
 
 **Mérve (2026-10-10)** — hiányzó változóval a dumpolt konténer ezt dobja a
@@ -347,7 +347,7 @@ része a plugin oldalán van. A befogadó boltnak **nem** kell:
   mezőbővítéseinek hookjait kiraknia;
 - a fordításokat behúznia.
 
-Ezek a plugin `prepend()`-jéből és `services.xml`-jéből jönnek (öt host
+Ezek a plugin `prepend()`-jéből és `services.php`-jéből jönnek (öt host
 extension konfigurációja: `framework`, `sylius_resource`, `sylius_grid`,
 `twig`, `sylius_twig_hooks`, plusz a `doctrine_migrations` útvonal).
 

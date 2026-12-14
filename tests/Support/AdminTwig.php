@@ -37,7 +37,7 @@ use Twig\Loader\FilesystemLoader;
  */
 final class AdminTwig
 {
-    public const string NAMESPACE = 'CodeConjureSyliusFoxPostPlugin';
+    public const string TWIG_NAMESPACE = 'CodeConjureSyliusFoxPostPlugin';
 
     public const string LOCALE = 'hu';
 
@@ -48,7 +48,7 @@ final class AdminTwig
     public static function environment(array $extraNamespaces = []): Environment
     {
         $loader = new FilesystemLoader();
-        $loader->addPath(self::root() . '/templates', self::NAMESPACE);
+        $loader->addPath(self::root() . '/templates', self::TWIG_NAMESPACE);
         foreach ($extraNamespaces as $namespace => $path) {
             $loader->addPath($path, $namespace);
         }
